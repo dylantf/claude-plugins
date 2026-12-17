@@ -1,0 +1,15 @@
+{
+  "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
+  "name": "dylantf-plugins",
+  "owner": {
+    "name": "dylantf"
+  },
+  "plugins": [
+    {
+      "name": "typescript-native-lsp",
+      "source": "./plugins/typescript-native-lsp",
+      "description": "TypeScript/JavaScript code intelligence using the official TypeScript 7 (typescript-go) language server",
+      "category": "development"
+    }
+  ]
+}

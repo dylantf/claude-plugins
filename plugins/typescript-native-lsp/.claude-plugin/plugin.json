@@ -1,0 +1,9 @@
+{
+  "$schema": "https://anthropic.com/claude-code/plugin.schema.json",
+  "name": "typescript-native-lsp",
+  "version": "0.2.0",
+  "description": "TypeScript/JavaScript code intelligence using the official TypeScript 7 (typescript-go) language server",
+  "author": {
+    "name": "dylantf"
+  }
+}

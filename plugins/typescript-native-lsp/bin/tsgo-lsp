@@ -1,0 +1,55 @@
+#!/usr/bin/env bash
+# Start the official TypeScript 7 (typescript-go) language server over stdio.
+#
+# Uses the first TypeScript 7+ compiler found, in this order:
+#   1. $TSGO_LSP_BIN, if set
+#   2. node_modules/.bin/{tsgo,tsc} in the current directory
+#   3. node_modules/.bin/{tsgo,tsc} one directory down (e.g. client/)
+#   4. node_modules/.bin/{tsgo,tsc} in each parent directory
+#   5. tsgo or tsc on PATH
+# TypeScript 6 and earlier have no LSP mode, so they are skipped.
+set -uo pipefail
+shopt -s nullglob
+
+is_ts7() {
+  [[ -x "$1" ]] || return 1
+  local version
+  version=$("$1" --version 2>/dev/null) || return 1
+  [[ "$version" =~ Version\ ([0-9]+)\. ]] && ((BASH_REMATCH[1] >= 7))
+}
+
+try() {
+  if is_ts7 "$1"; then
+    exec "$1" --lsp --stdio
+  fi
+}
+
+try_bin_dir() {
+  try "$1/tsgo"
+  try "$1/tsc"
+}
+
+if [[ -n "${TSGO_LSP_BIN:-}" ]]; then
+  try "$TSGO_LSP_BIN"
+  echo "tsgo-lsp: TSGO_LSP_BIN=$TSGO_LSP_BIN is not a TypeScript 7+ compiler" >&2
+  exit 1
+fi
+
+try_bin_dir "$PWD/node_modules/.bin"
+
+for dir in "$PWD"/*/node_modules/.bin; do
+  try_bin_dir "$dir"
+done
+
+dir=$(dirname "$PWD")
+while [[ "$dir" != "/" ]]; do
+  try_bin_dir "$dir/node_modules/.bin"
+  dir=$(dirname "$dir")
+done
+
+for name in tsgo tsc; do
+  path=$(command -v "$name" 2>/dev/null) && try "$path"
+done
+
+echo "tsgo-lsp: no TypeScript 7+ compiler found in $PWD, its subdirectories, its parents or PATH" >&2
+exit 1
