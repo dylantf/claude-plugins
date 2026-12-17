@@ -5,6 +5,13 @@ TypeScript 7 (typescript-go) language server through `tsc --lsp --stdio`,
 instead of the community `typescript-language-server` wrapper around
 `tsserver`.
 
+## Install
+
+```bash
+claude plugin marketplace add dylantf/claude-plugins
+claude plugin install typescript-native-lsp@dylantf-plugins
+```
+
 ## Requirements
 
 A TypeScript 7+ compiler, either installed in the project or on `PATH`:
